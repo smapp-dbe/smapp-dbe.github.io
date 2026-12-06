@@ -30,9 +30,8 @@
  var apply=function(m){if(m==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',m);document.querySelectorAll('select.thm').forEach(function(s){s.value=m})};
  window.xTheme=function(m){try{localStorage.setItem(KEY,m)}catch(e){}apply(m)};
  var mk=function(pre){var s=document.createElement('select');s.className='thm';s.title='Theme';s.innerHTML=OPT.map(function(o){return'<option value="'+o[0]+'">'+(pre?'Theme: ':'')+o[1]+'</option>'}).join('');s.onchange=function(){window.xTheme(s.value)};return s};
- var hd=document.querySelector('header');if(hd)hd.insertBefore(mk(false),hd.lastElementChild);
- var lg=document.getElementById('login');if(lg)lg.appendChild(mk(true));
- apply(get())})();
+ /* one theme only (Mild): no picker on the login screen or in the header */
+ apply('mild')})();
 
 /* ---------- menu and tables ---------- */
 xAddMenu('Assessment',['Results Reports']);
