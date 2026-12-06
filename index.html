@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="mild">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -10,8 +10,8 @@
 <meta property="og:site_name" content="SM App">
 <meta property="og:title" content="SM App - School Administration &amp; Management">
 <meta property="og:description" content="Learners, attendance, assessment and SBA, leave, budgets and daily school operations in one simple system.">
-<meta property="og:url" content="https://YOUR-USERNAME.github.io/">
-<meta property="og:image" content="https://YOUR-USERNAME.github.io/og-image.png">
+<meta property="og:url" content="https://smapp-dbe.github.io/">
+<meta property="og:image" content="https://smapp-dbe.github.io/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="SM App school administration system">
@@ -19,8 +19,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="SM App - School Administration &amp; Management">
 <meta name="twitter:description" content="Learners, attendance, assessment and SBA, leave, budgets and daily school operations in one simple system.">
-<meta name="twitter:image" content="https://YOUR-USERNAME.github.io/og-image.png">
-<meta property="og:image" content="https://YOUR-USERNAME.github.io/og-square.png">
+<meta name="twitter:image" content="https://smapp-dbe.github.io/og-image.png">
+<meta property="og:image" content="https://smapp-dbe.github.io/og-square.png">
 <meta name="theme-color" content="#16233b">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
@@ -97,7 +97,7 @@ header select option{color:#000}
 <div id="toast"></div>
 <script>
 var BRAND='SM App'; // change the system name here
-var DEFAULT_API=''; // optional: paste your new web app URL (ends in /exec) so people do not have to type it
+var DEFAULT_API='https://script.google.com/macros/s/AKfycbxsqFTm_H6tgL_Crb4TyuY3cMXLia9nR8wYL9BYItPaBLFRUORY6mWIEJ4_oHpLuTZ52g/exec'; // optional: paste your new web app URL (ends in /exec) so people do not have to type it
 var T={
 Learners:'learnerNo,idNo,firstName,surname,gender:sel(Male|Female),dob:date,grade,classId:ref(Classes),homeLanguage,status:sel(Active|Left|Transferred),schoolId:ref(Schools)',
 Parents:'learnerId:ref(Learners),name,relationship,phone,email',
