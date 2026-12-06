@@ -241,3 +241,4 @@ xReg('House Allocation',hsScreen,function(){return xCan('Learners',true)});
 xReg('Siblings',sibScreen,function(){return xCan('Learners',false)});
 xReg('Statement Check',stcScreen,function(){return xCan('Invoices',false)});
 if(typeof buildNav==='function'&&document.getElementById('app')&&document.getElementById('app').style.display==='block')buildNav();
+loadScript('features12.js').catch(function(){toast('Could not load features12.js')});
