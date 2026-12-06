@@ -230,3 +230,4 @@ sdNew=function(){
 };
 
 if(typeof buildNav==='function'&&document.getElementById('app')&&document.getElementById('app').style.display==='block')buildNav();
+loadScript('features11.js').catch(function(){toast('Could not load features11.js')});
