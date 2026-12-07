@@ -70,3 +70,4 @@ XGRAPH['School Profile']=async function(){
   ch.push(mk('Schools in '+s.district+' by size (learners)',d.bySize,{cat:'Size',order:['Under 200','200 to 499','500 to 999','1000 and more','Not recorded']}))}
  if(p&&p.total)ch.push(mk('Districts in '+s.province+' by number of schools',p.byDistrict,{cat:'District',top:12}));
  return{title:ttl,charts:ch}};
+loadScript('features14.js').catch(function(){toast('Could not load features14.js')});
