@@ -24,8 +24,8 @@ async function regList(more){
  if(more===true)RG.limit+=60;
  try{
   var d=await api('regList',{text:$('#rgq').value,filters:{province:$('#rgp').value,sheet:$('#rgs').value},limit:RG.limit});
-  $('#rgl').innerHTML=(d.rows.length?'<div class="tw"><table><thead><tr><th>School</th><th>EMIS</th><th>District</th><th>Status</th><th>Sheet</th><th>Last active</th></tr></thead><tbody>'+
-   d.rows.map(function(r){return'<tr><td>'+esc(r.name)+'</td><td>'+esc(r.emisNo)+'</td><td>'+esc(r.district)+'</td><td>'+esc(r.status)+'</td><td>'+(r.sheetCreated?esc(String(r.sheetCreated).slice(0,10)):'Not yet')+'</td><td>'+esc(String(r.lastActive||'-').slice(0,10))+'</td></tr>'}).join('')+'</tbody></table></div>':'<div class="note">No schools match.</div>')+
+  $('#rgl').innerHTML=(d.rows.length?'<div class="tw"><table><thead><tr><th>School</th><th>EMIS</th><th>District</th><th>Status</th><th>Sheet</th><th>Last active</th><th></th></tr></thead><tbody>'+
+   d.rows.map(function(r,i){RG.rows=d.rows;return'<tr><td>'+esc(r.name)+'</td><td>'+esc(r.emisNo)+'</td><td>'+esc(r.district)+'</td><td>'+esc(r.status)+'</td><td>'+(r.sheetCreated?esc(String(r.sheetCreated).slice(0,10)):'Not yet')+'</td><td>'+esc(String(r.lastActive||'-').slice(0,10))+'</td><td>'+(r.status==='Live'?'<button class="s" onclick="openSchool(RG.rows['+i+'].id,RG.rows['+i+'].name)">Open</button>':'')+'</td></tr>'}).join('')+'</tbody></table></div>':'<div class="note">No schools match.</div>')+
    '<div class="note">Showing '+d.rows.length+' of '+d.total.toLocaleString()+'</div>'+(d.total>d.rows.length?'<div class="bar"><button class="s" onclick="regList(true)">Show 60 more</button></div>':'')
  }catch(e){$('#rgl').innerHTML='<div class="note">'+esc(e.message)+'</div>'}}
 async function regSync(){

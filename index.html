@@ -61,7 +61,7 @@ td.bad input{border-color:var(--er)} .err{color:var(--er);font-size:12px;white-s
 #modal input,#modal select{width:100%}
 #toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--hd);color:#fff;padding:9px 16px;border-radius:8px;display:none;z-index:10;max-width:90%}
 #login{max-width:340px;margin:8vh auto;padding:0 14px}
-#login input{width:100%;margin:5px 0}
+#login input{width:100%;margin:5px 0}#lres .sr{padding:9px 10px;border:1px solid var(--bd);border-radius:8px;margin:6px 0;cursor:pointer}#lres .sr small{display:block;color:var(--mu);font-size:12px}#login a{color:var(--ac);cursor:pointer;text-decoration:underline}#login .row{display:block;margin-top:8px}
 #login h1{margin:0}.logo{display:flex;align-items:center;gap:12px;margin:0 0 6px}.logo img{border-radius:16px;box-shadow:0 2px 8px rgba(0,0,0,.18)}.hlogo{display:flex;align-items:center;gap:6px}.hlogo img{border-radius:6px}.hlogo span{line-height:1.1}
 header select{max-width:150px;padding:4px;background:#ffffff1f;color:#fff;border:1px solid #ffffff55;border-radius:6px}
 header select option{color:#000}
@@ -82,14 +82,26 @@ header select option{color:#000}
  <p style="color:var(--mu);margin-top:0">School Administration &amp; Management</p>
  <div class="card">
   <input id="lu" placeholder="Web app URL (first time only)" autocomplete="off">
-  <input id="le" type="email" placeholder="Email">
-  <input id="lp" type="password" placeholder="Password">
-  <button class="p" style="width:100%;margin-top:6px" onclick="doLogin()">Log in</button>
+  <div id="ls1">
+   <input id="ls" placeholder="Find your school: name or EMIS number" autocomplete="off">
+   <div id="lres"></div>
+   <p class="note"><a onclick="lgOfficial()">Department official login</a></p>
+  </div>
+  <div id="ls2" style="display:none">
+   <div id="lsch" class="note"></div>
+   <input id="le" type="email" placeholder="Email" autocomplete="username">
+   <input id="lp" type="password" placeholder="Password" autocomplete="current-password">
+   <button class="p" style="width:100%;margin-top:6px" onclick="doLogin()">Log in</button>
+   <span class="note row"><a onclick="lgForgot()">Forgot password</a></span>
+   <span class="note row" id="lclaimw"><a onclick="lgClaim()">First time here? Set up the principal account</a></span>
+   <span class="note row"><a onclick="lgChange()">Choose a different school</a></span>
+  </div>
+  <div id="ls3" style="display:none"></div>
  </div>
  <p class="note" id="ver"></p>
 </div>
 <div id="app" style="display:none">
- <header><button id="mb" onclick="document.querySelector('nav').classList.toggle('open')">Menu</button><b class="hlogo"><img src="favicon-32.png" alt="" width="26" height="26"><span id="hb"></span></b><select id="sch" style="display:none"></select><span id="who"></span><button onclick="location.reload()">Log out</button></header>
+ <header><button id="mb" onclick="document.querySelector('nav').classList.toggle('open')">Menu</button><b class="hlogo"><img src="favicon-32.png" alt="" width="26" height="26"><span id="hb"></span></b><select id="sch" style="display:none"></select><button id="opn" style="display:none" onclick="openSchoolDlg()">Open school</button><span id="who"></span><button onclick="location.reload()">Log out</button></header>
  <div id="wrap"><nav id="nav"></nav><main id="main"></main></div>
 </div>
 <div id="pv"><div class="pvh"><b id="pvt"></b><span id="pvn"></span><button onclick="pvZoom(.8)">-</button><button onclick="pvZoom(1.25)">+</button><button onclick="pvDown()">Download</button><button onclick="pvPrint()">Print</button><button onclick="pvClose()">Close</button></div><div id="pvb"></div></div>
@@ -160,7 +172,7 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return
 function st(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function toast(m){var t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(function(){t.style.display='none'},3500)}
 async function api(action,o){
- var r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(Object.assign({action:action,token:TOK},o||{}))});
+ var r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(Object.assign({action:action,token:TOK,schoolId:SCHOOL},o||{}))});
  var j=await r.json();if(!j.ok)throw new Error(j.error);return j.data}
 async function load(t,force){if(force||!DB[t])DB[t]=await api('list',{table:t});return DB[t]}
 function lab(t,id){var r=(DB[t]||[]).find(function(x){return x.id===id});if(!r)return'';return r.name||r.title||r.item||r.program||r.category||((r.firstName||'')+' '+(r.surname||'')).trim()||r.id}
@@ -170,18 +182,68 @@ var SCHOOL='',CUR='Dashboard';
 function scoped(t){var r=DB[t]||[];if(!SCHOOL)return r;return r.filter(function(x){return x.schoolId===undefined||x.schoolId===''||x.schoolId===SCHOOL})}
 function refOpts(t){return scoped(t).map(function(r){return[r.id,lab(t,r.id)]})}
 function today(){return new Date().toISOString().slice(0,10)}
-var BUILD='Build 7 Dec - v5.5';document.getElementById('ver').textContent=BUILD;document.getElementById('brand').textContent=BRAND_SHORT;document.getElementById('hb').textContent=BRAND_SHORT;document.title=BRAND;
+var BUILD='Build 8 Dec - v6.0';document.getElementById('ver').textContent=BUILD;document.getElementById('brand').textContent=BRAND_SHORT;document.getElementById('hb').textContent=BRAND_SHORT;document.title=BRAND;
 $('#lu').value=st('api')||DEFAULT_API;if(st('api')||DEFAULT_API)$('#lu').style.display='none';
 
+var LG={school:null,res:[],official:false},lgT=null;
+function lgApi(a,o){API=$('#lu').value.trim();if(!API){toast('Enter the web app URL');throw new Error('Enter the web app URL')}return api(a,o)}
+function lgShow(n){['ls1','ls2','ls3'].forEach(function(x){$('#'+x).style.display=x==='ls'+n?'':'none'})}
+$('#ls').oninput=function(){clearTimeout(lgT);lgT=setTimeout(async function(){
+ var q=$('#ls').value.trim();if(q.length<3){$('#lres').innerHTML='<p class="note">Type at least 3 letters.</p>';return}
+ try{LG.res=await lgApi('schoolSearch',{text:q});$('#lres').innerHTML=LG.res.length?LG.res.map(function(r,i){return'<div class="sr" onclick="lgPick('+i+')">'+esc(r.name)+'<small>EMIS '+esc(r.emisNo)+' | '+esc(r.district)+', '+esc(r.province)+'</small></div>'}).join(''):'<p class="note">No school found. Check the spelling or try the EMIS number.</p>'}catch(e){$('#lres').innerHTML='<p class="note">'+esc(e.message)+'</p>'}},350)};
+function lgPick(i){LG.school=LG.res[i];LG.official=false;st('lgs',JSON.stringify(LG.school));lgStep2()}
+function lgStep2(){
+ $('#lsch').innerHTML=LG.official?'<b>Department official login</b>':'<b>'+esc(LG.school.name)+'</b><br>EMIS '+esc(LG.school.emisNo)+', '+esc(LG.school.district);
+ $('#lclaimw').style.display=LG.official?'none':'';lgShow(2);$('#le').focus()}
+function lgChange(){LG.school=null;LG.official=false;st('lgs','');lgShow(1)}
+function lgOfficial(){LG.school=null;LG.official=true;lgStep2()}
+function lgBack(){lgStep2()}
+function lgClaim(){
+ if(!LG.school)return;
+ lgApi('claimStart',{schoolId:LG.school.id}).then(function(r){
+  $('#ls3').innerHTML='<b>Set up the principal account</b><p class="note">A code was emailed to the school address on the department list ('+esc(r.sentTo)+'). It works for 15 minutes.</p>'+
+   '<input id="cc" placeholder="6-digit code" inputmode="numeric" autocomplete="one-time-code"><input id="cn" placeholder="Your full name"><input id="ce" type="email" placeholder="Your own email address"><input id="cp" type="password" placeholder="Choose a password (8 or more characters)" autocomplete="new-password">'+
+   '<button class="p" style="width:100%;margin-top:6px" onclick="lgClaimDo()">Create account and log in</button><span class="note row"><a onclick="lgBack()">Back</a></span>';lgShow(3)}).catch(function(e){toast(e.message)})}
+async function lgClaimDo(){
+ try{var d=await lgApi('claimFinish',{schoolId:LG.school.id,code:$('#cc').value.trim(),name:$('#cn').value.trim(),email:$('#ce').value.trim(),password:$('#cp').value});toast('Setting up your school. This can take a few seconds...');TOK=d.token;USER=d.user;await enterApp()}catch(e){toast(e.message)}}
+function lgForgot(){
+ $('#ls3').innerHTML='<b>Forgot password</b><p class="note">Enter your email address. We will send a code to it.</p><input id="fe" type="email" placeholder="Your email address" value="'+esc($('#le').value)+'"><button class="p" style="width:100%" onclick="lgForgotGo()">Send code</button><span class="note row"><a onclick="lgBack()">Back</a></span>';lgShow(3)}
+async function lgForgotGo(){
+ try{var em=$('#fe').value.trim();await lgApi('resetStart',{email:em});
+  $('#ls3').innerHTML='<b>Choose a new password</b><p class="note">If that address has an account, a code is on its way. It works for 15 minutes.</p><input id="rc" placeholder="6-digit code" inputmode="numeric" autocomplete="one-time-code"><input id="rp" type="password" placeholder="New password (8 or more characters)" autocomplete="new-password"><button class="p" style="width:100%;margin-top:6px" onclick="lgResetDo(\''+esc(em).replace(/'/g,'')+'\')">Save password</button><span class="note row"><a onclick="lgBack()">Back</a></span>'}catch(e){toast(e.message)}}
+async function lgResetDo(em){
+ try{await lgApi('resetFinish',{email:em,code:$('#rc').value.trim(),password:$('#rp').value});toast('Password changed. You can log in now.');$('#le').value=em;$('#lp').value='';lgStep2()}catch(e){toast(e.message)}}
 async function doLogin(){
- try{API=$('#lu').value.trim();if(!API)return toast('Enter the web app URL');
- var d=await api('login',{email:$('#le').value.trim(),password:$('#lp').value});
- TOK=d.token;USER=d.user;st('api',API);
- $('#login').style.display='none';$('#app').style.display='block';$('#who').textContent=USER.name+' ('+USER.role+')';
- try{PERM=await api('perms')}catch(e){PERM=null}
-
- try{await load('Schools');var SS=DB.Schools;if(SS.length>1){SCHOOL=SS[0].id;$('#sch').innerHTML=opts(SS.map(function(s){return[s.id,s.name]}),SCHOOL);$('#sch').style.display='';$('#sch').onchange=function(){SCHOOL=this.value;go(CUR)}}else if(SS.length===1)SCHOOL=SS[0].id}catch(e){}
- buildNav();go('Dashboard')}catch(e){toast(e.message)}}
+ try{
+  if(!LG.school&&!LG.official)return toast('Find and pick your school first');
+  var d=await lgApi('login',{email:$('#le').value.trim(),password:$('#lp').value,schoolId:LG.school?LG.school.id:''});
+  TOK=d.token;USER=d.user;await enterApp()}catch(e){toast(e.message)}}
+async function enterApp(){
+ try{
+  st('api',API);
+  $('#login').style.display='none';$('#app').style.display='block';$('#who').textContent=USER.name+' ('+USER.role+')';
+  if(USER.level==='school')T.Users='name,email,role:sel(deputy|hod|teacher|finance|clerk),active:sel(true|false),password';
+  else if(USER.level==='national')T.Users='name,email,role:sel(admin|principal|deputy|hod|teacher|finance|clerk|official),active:sel(true|false),password,schoolId,level:sel(school|national|province|region|district|circuit),scope';
+  try{PERM=await api('perms')}catch(e){PERM=null}
+  $('#opn').style.display=USER.level==='school'?'none':'';
+  if(USER.level==='school'){SCHOOL=USER.schoolId;try{await load('Schools')}catch(e){}}
+  else if(USER.level==='national'){
+   try{await load('Schools');var SS=DB.Schools;if(SS.length>1){SCHOOL=SS[0].id;$('#sch').innerHTML=opts(SS.map(function(s){return[s.id,s.name]}),SCHOOL);$('#sch').style.display='';$('#sch').onchange=function(){SCHOOL=this.value;go(CUR)}}else if(SS.length===1)SCHOOL=SS[0].id}catch(e){}}
+  else{SCHOOL=''}
+  buildNav();
+  if(USER.level!=='school'&&USER.level!=='national'){go('Dashboard');openSchoolDlg()}else go('Dashboard')
+ }catch(e){toast(e.message)}}
+/* national administrator and officials: open one school */
+var OPENR=[];
+function openSchoolDlg(){
+ $('#mbox').innerHTML='<h3>Open a school</h3><label>Find a school<input id="os" placeholder="Name or EMIS number" autocomplete="off"></label><div id="osr"></div><div class="bar"><button onclick="closeM()">Close</button></div>';
+ $('#modal').style.display='flex';var t=null;
+ $('#os').oninput=function(){clearTimeout(t);t=setTimeout(async function(){var q=$('#os').value.trim();if(q.length<3){$('#osr').innerHTML='';return}
+  try{OPENR=await api('schoolSearch',{text:q,schoolId:''});$('#osr').innerHTML=OPENR.length?OPENR.map(function(r,i){return'<div class="sr" style="padding:9px;border:1px solid var(--bd);border-radius:8px;margin:6px 0;cursor:pointer" onclick="openSchool(OPENR['+i+'].id,OPENR['+i+'].name)">'+esc(r.name)+'<br><span class="note">'+esc(r.district)+', '+esc(r.province)+'</span></div>'}).join(''):'<p class="note">No school found.</p>'}catch(e){$('#osr').innerHTML='<p class="note">'+esc(e.message)+'</p>'}},350)}}
+async function openSchool(id,name){
+ closeM();SCHOOL=id;DB={};$('#sch').style.display='none';$('#who').textContent=USER.name+' ('+USER.role+') viewing '+name;
+ try{await load('Schools');go('Dashboard')}catch(e){toast(e.message);SCHOOL='';$('#who').textContent=USER.name+' ('+USER.role+')'}}
+(function(){var sv=st('lgs');if(sv){try{LG.school=JSON.parse(sv);if(LG.school&&LG.school.id)lgStep2()}catch(e){}}})();
 var PERM=null;
 function okMenu(n){if(!PERM||n==='Dashboard')return true;if(n==='Import Data')return PERM.write.indexOf('Learners')>-1;var t=(n==='Capture Marks'||n==='Mark Sheet'||n==='Report Cards')?'Marks':n;return PERM.read.indexOf(t)>-1}
 function buildNav(){$('#nav').innerHTML=MENU.map(function(g){var items=g[1].filter(okMenu);return items.length?'<h4>'+g[0]+'</h4>'+items.map(function(n){return'<a onclick="go(\''+n+'\')">'+n.replace(/([a-z])([A-Z])/g,'$1 $2')+'</a>'}).join(''):''}).join('')}
@@ -291,7 +353,7 @@ async function skSave(){
 
 /* ---------- library loader ---------- */
 var LIB={jspdf:'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',pdf:'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',worker:'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js',xlsx:'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'};
-var SM_V='5.5'; // change this number each time you upload new files, so phones do not keep old copies
+var SM_V='6.0'; // change this number each time you upload new files, so phones do not keep old copies
 function loadScript(u){var src=/^https?:/.test(u)?u:u+'?v='+SM_V;return new Promise(function(res,rej){if(document.querySelector('script[src="'+src+'"]'))return res();var s=document.createElement('script');s.src=src;s.onload=res;s.onerror=function(){rej(new Error('Could not load a required library. Check your internet connection.'))};document.head.appendChild(s)})}
 
 /* ---------- PDF.js viewer modal ---------- */
@@ -441,6 +503,6 @@ async function mSave(){
   try{await api('save',{table:'Marks',record:rec});n++}catch(e){$('#c'+i).classList.add('bad');$('#e'+i).textContent=e.message;bad++}}
  await load('Marks',true);toast(n+' saved'+(bad?', '+bad+' need fixing':''))}
 </script>
-<script src="features.js?v=5.5"></script>
+<script src="features.js?v=6.0"></script>
 </body>
 </html>

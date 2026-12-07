@@ -5,6 +5,7 @@ var ZSCHOOLSET=false;
 var _buildNav8=buildNav;
 buildNav=function(){
  _buildNav8();
+ if(typeof USER!=='undefined'&&USER&&USER.level==='school'){var s0=document.getElementById('sch');if(s0)s0.style.display='none';SCHOOL=USER.schoolId;return}
  try{
   var S=(DB.Schools||[]).filter(function(s){return s.active!=='No'}).slice().sort(function(a,b){return(String(a.id).indexOf('demo-')===0?0:1)-(String(b.id).indexOf('demo-')===0?0:1)});
   var sel=document.getElementById('sch');
