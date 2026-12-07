@@ -278,3 +278,4 @@ XGRAPH['School Directory']=async function(){
  ch.push(dsChart('Schools by size (number of learners)',d.bySize,{cat:'Size',order:['Under 200','200 to 499','500 to 999','1000 and more','Not recorded']}));
  ch.push(dsChart('Schools by type',d.byType,{cat:'Type',top:10}));
  return{title:'School directory: '+sc+' ('+d.total.toLocaleString()+' schools, '+d.learners.toLocaleString()+' learners)',charts:ch}};
+loadScript('features13.js').catch(function(){toast('Could not load features13.js')});
