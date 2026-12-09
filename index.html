@@ -182,7 +182,7 @@ var SCHOOL='',CUR='Dashboard';
 function scoped(t){var r=DB[t]||[];if(!SCHOOL)return r;return r.filter(function(x){return x.schoolId===undefined||x.schoolId===''||x.schoolId===SCHOOL})}
 function refOpts(t){return scoped(t).map(function(r){return[r.id,lab(t,r.id)]})}
 function today(){return new Date().toISOString().slice(0,10)}
-var BUILD='Build 8 Dec - v6.0';document.getElementById('ver').textContent=BUILD;document.getElementById('brand').textContent=BRAND_SHORT;document.getElementById('hb').textContent=BRAND_SHORT;document.title=BRAND;
+var BUILD='Build 8 Dec - v6.1';document.getElementById('ver').textContent=BUILD;document.getElementById('brand').textContent=BRAND_SHORT;document.getElementById('hb').textContent=BRAND_SHORT;document.title=BRAND;
 $('#lu').value=st('api')||DEFAULT_API;if(st('api')||DEFAULT_API)$('#lu').style.display='none';
 
 var LG={school:null,res:[],official:false},lgT=null;
@@ -222,8 +222,8 @@ async function enterApp(){
  try{
   st('api',API);
   $('#login').style.display='none';$('#app').style.display='block';$('#who').textContent=USER.name+' ('+USER.role+')';
-  if(USER.level==='school')T.Users='name,email,role:sel(deputy|hod|teacher|finance|clerk),active:sel(true|false),password';
-  else if(USER.level==='national')T.Users='name,email,role:sel(admin|principal|deputy|hod|teacher|finance|clerk|official),active:sel(true|false),password,schoolId,level:sel(school|national|province|region|district|circuit),scope';
+  if(USER.level==='school')T.Users='name,email,role:sel(deputy|hod|teacher|finance|clerk|nurse|librarian|feeding|transport|sgb),active:sel(true|false),password';
+  else if(USER.level==='national')T.Users='name,email,role:sel(admin|principal|deputy|hod|teacher|finance|clerk|nurse|librarian|feeding|transport|sgb|official|technician),active:sel(true|false),password,schoolId,level:sel(school|national|service|province|region|district|circuit),scope';
   try{PERM=await api('perms')}catch(e){PERM=null}
   $('#opn').style.display=USER.level==='school'?'none':'';
   if(USER.level==='school'){SCHOOL=USER.schoolId;try{await load('Schools')}catch(e){}}
@@ -353,7 +353,7 @@ async function skSave(){
 
 /* ---------- library loader ---------- */
 var LIB={jspdf:'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',pdf:'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',worker:'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js',xlsx:'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'};
-var SM_V='6.0'; // change this number each time you upload new files, so phones do not keep old copies
+var SM_V='6.1'; // change this number each time you upload new files, so phones do not keep old copies
 function loadScript(u){var src=/^https?:/.test(u)?u:u+'?v='+SM_V;return new Promise(function(res,rej){if(document.querySelector('script[src="'+src+'"]'))return res();var s=document.createElement('script');s.src=src;s.onload=res;s.onerror=function(){rej(new Error('Could not load a required library. Check your internet connection.'))};document.head.appendChild(s)})}
 
 /* ---------- PDF.js viewer modal ---------- */
@@ -503,6 +503,6 @@ async function mSave(){
   try{await api('save',{table:'Marks',record:rec});n++}catch(e){$('#c'+i).classList.add('bad');$('#e'+i).textContent=e.message;bad++}}
  await load('Marks',true);toast(n+' saved'+(bad?', '+bad+' need fixing':''))}
 </script>
-<script src="features.js?v=6.0"></script>
+<script src="features.js?v=6.1"></script>
 </body>
 </html>

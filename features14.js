@@ -41,3 +41,4 @@ XGRAPH['School Registry']=async function(){
   {name:'Live schools and school sheets created, by province',spec:{type:'bar',cat:'Province',labels:pv,series:[{name:'Live',values:pv.map(function(p){return s.byProvince[p].live})},{name:'Sheets created',values:pv.map(function(p){return s.byProvince[p].sheets})}]}},
   {name:'Schools by status',spec:{type:'donut',cat:'Status',labels:['Live','Closed','Suspended'],series:[{name:'Schools',values:[s.live,s.closed,s.suspended]}]}}]}};
 if(typeof buildNav==='function'&&document.getElementById('app')&&document.getElementById('app').style.display==='block')buildNav();
+loadScript('features15.js').catch(function(){toast('Could not load features15.js')});
