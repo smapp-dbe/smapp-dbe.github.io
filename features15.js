@@ -15,3 +15,4 @@ async function alvPage(){
  }catch(e){$('#main').innerHTML='<h2>Access Levels</h2><div class="card">'+esc(e.message)+'</div>'}}
 xReg('Access Levels',alvPage,function(){return!!USER&&(USER.role==='admin'||USER.role==='principal')});
 if(typeof buildNav==='function'&&document.getElementById('app')&&document.getElementById('app').style.display==='block')buildNav();
+loadScript('features16.js').catch(function(){toast('Could not load features16.js')});

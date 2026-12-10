@@ -11,14 +11,15 @@ xAddMenu('Learners',['Houses','House Allocation','Siblings']);
 xAddMenu('Finance',['Statement Check']);
 
 /* learner form: the two house lists only show houses of the right type */
-var _form11=form;
-form=function(t,id){
+var _form11=openForm;
+openForm=function(t,id){
  _form11(t,id);
  if(t==='Learners'){
   [['sportHouseId','Sport'],['cultureHouseId','Culture']].forEach(function(p){
    var s=document.getElementById('f_'+p[0]);if(!s)return;
    var list=scoped('Houses').filter(function(h){return h.type===p[1]}).map(function(h){return[h.id,h.name]});
    s.innerHTML=opts(list,s.value,true)})}};
+form=openForm;
 var _grid11=grid;
 grid=async function(t){
  if(t==='Houses'||t==='Learners')await xLoadAll(['Houses']);
@@ -210,7 +211,7 @@ function schFilters(){
  var apply=function(){
   var f={};[].forEach.call(document.querySelectorAll('.sfs'),function(s){if(s.value)f[s.getAttribute('data-k')]=s.value});
   [].forEach.call(tb.querySelectorAll('tr'),function(tr){
-   var b=tr.querySelector('button[onclick^="form("]'),m=b&&/form\('[^']+','([^']+)'\)/.exec(b.getAttribute('onclick')),s=m&&S.filter(function(x){return x.id===m[1]})[0];
+   var b=tr.querySelector('button[onclick^="openForm("]'),m=b&&/openForm\('[^']+','([^']+)'\)/.exec(b.getAttribute('onclick')),s=m&&S.filter(function(x){return x.id===m[1]})[0];
    tr.style.display=!s||Object.keys(f).every(function(k){return String(s[k])===f[k]})?'':'none'})};
  [].forEach.call(document.querySelectorAll('.sfs'),function(s){s.onchange=apply});
  new MutationObserver(apply).observe(tb,{childList:true})}

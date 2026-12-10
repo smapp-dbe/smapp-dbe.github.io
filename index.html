@@ -182,7 +182,7 @@ var SCHOOL='',CUR='Dashboard';
 function scoped(t){var r=DB[t]||[];if(!SCHOOL)return r;return r.filter(function(x){return x.schoolId===undefined||x.schoolId===''||x.schoolId===SCHOOL})}
 function refOpts(t){return scoped(t).map(function(r){return[r.id,lab(t,r.id)]})}
 function today(){return new Date().toISOString().slice(0,10)}
-var BUILD='Build 8 Dec - v6.1';document.getElementById('ver').textContent=BUILD;document.getElementById('brand').textContent=BRAND_SHORT;document.getElementById('hb').textContent=BRAND_SHORT;document.title=BRAND;
+var BUILD='Build 10 Dec - v6.3';document.getElementById('ver').textContent=BUILD;document.getElementById('brand').textContent=BRAND_SHORT;document.getElementById('hb').textContent=BRAND_SHORT;document.title=BRAND;
 $('#lu').value=st('api')||DEFAULT_API;if(st('api')||DEFAULT_API)$('#lu').style.display='none';
 
 var LG={school:null,res:[],official:false},lgT=null;
@@ -266,12 +266,14 @@ async function grid(t){
  var fs=F(t).filter(function(f){return f.k!=='password'});
  await Promise.all([t].concat(F(t).filter(function(f){return f.ty==='ref'}).map(function(f){return f.a})).map(function(x){return load(x,true)}));
  var rows=scoped(t);
- $('#main').innerHTML='<h2>'+t.replace(/([a-z])([A-Z])/g,'$1 $2')+'</h2><div class="bar"><input id="q" placeholder="Search..."><button class="p" onclick="form(\''+t+'\')">Add</button></div><div class="tw"><table><thead><tr>'+fs.map(function(f){return'<th>'+f.k+'</th>'}).join('')+'<th></th></tr></thead><tbody id="tb"></tbody></table></div>';
+ $('#main').innerHTML='<h2>'+t.replace(/([a-z])([A-Z])/g,'$1 $2')+'</h2><div class="bar"><input id="q" placeholder="Search..."><button class="p" onclick="openForm(\''+t+'\')">Add</button></div><div class="tw"><table><thead><tr>'+fs.map(function(f){return'<th>'+f.k+'</th>'}).join('')+'<th></th></tr></thead><tbody id="tb"></tbody></table></div>';
  function draw(){var q=$('#q').value.toLowerCase();$('#tb').innerHTML=rows.filter(function(r){return!q||JSON.stringify(r).toLowerCase().indexOf(q)>-1}).map(function(r){
-  return'<tr>'+fs.map(function(f){var v=r[f.k];if(f.ty==='ref')v=lab(f.a,v);if(f.ty==='date')v=String(v||'').slice(0,10);return'<td>'+esc(v)+'</td>'}).join('')+'<td><button class="s" onclick="form(\''+t+'\',\''+r.id+'\')">Edit</button> <button class="s" onclick="del(\''+t+'\',\''+r.id+'\')">Delete</button></td></tr>'}).join('')}
+  return'<tr>'+fs.map(function(f){var v=r[f.k];if(f.ty==='ref')v=lab(f.a,v);if(f.ty==='date')v=String(v||'').slice(0,10);return'<td>'+esc(v)+'</td>'}).join('')+'<td><button class="s" onclick="openForm(\''+t+'\',\''+r.id+'\')">Edit</button> <button class="s" onclick="del(\''+t+'\',\''+r.id+'\')">Delete</button></td></tr>'}).join('')}
  $('#q').oninput=draw;draw()}
 
-function form(t,id){
+function form(t,id){return openForm(t,id)}
+/* Buttons call openForm: inside a button's onclick the name "form" means the button's own form property, not this function. */
+function openForm(t,id){
  var r=id?DB[t].find(function(x){return x.id===id}):{};
  $('#mbox').innerHTML='<h3>'+(id?'Edit':'Add')+' '+t+'</h3>'+F(t).map(function(f){
   var v=r[f.k]==null?'':r[f.k],c;if(f.k==='schoolId'&&!id&&!v)v=SCHOOL;
@@ -353,7 +355,7 @@ async function skSave(){
 
 /* ---------- library loader ---------- */
 var LIB={jspdf:'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',pdf:'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',worker:'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js',xlsx:'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'};
-var SM_V='6.1'; // change this number each time you upload new files, so phones do not keep old copies
+var SM_V='6.3'; // change this number each time you upload new files, so phones do not keep old copies
 function loadScript(u){var src=/^https?:/.test(u)?u:u+'?v='+SM_V;return new Promise(function(res,rej){if(document.querySelector('script[src="'+src+'"]'))return res();var s=document.createElement('script');s.src=src;s.onload=res;s.onerror=function(){rej(new Error('Could not load a required library. Check your internet connection.'))};document.head.appendChild(s)})}
 
 /* ---------- PDF.js viewer modal ---------- */
@@ -503,6 +505,6 @@ async function mSave(){
   try{await api('save',{table:'Marks',record:rec});n++}catch(e){$('#c'+i).classList.add('bad');$('#e'+i).textContent=e.message;bad++}}
  await load('Marks',true);toast(n+' saved'+(bad?', '+bad+' need fixing':''))}
 </script>
-<script src="features.js?v=6.1"></script>
+<script src="features.js?v=6.3"></script>
 </body>
 </html>

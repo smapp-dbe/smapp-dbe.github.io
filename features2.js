@@ -39,7 +39,7 @@ grid=async function(t){
  if(bar&&!bar.querySelector('.xtool'))bar.insertAdjacentHTML('beforeend','<span class="xtool"><button class="s" onclick="xCSV(\''+t+'\')">Download CSV</button> <button class="s" onclick="window.print()">Print</button></span>');
  if(t==='Learners'){
   var tb=document.getElementById('tb');
-  var add=function(){tb.querySelectorAll('tr').forEach(function(tr){if(tr.querySelector('.pbtn'))return;var b=tr.querySelector('button[onclick^="form("]');if(!b)return;var m=/form\('Learners','([^']+)'\)/.exec(b.getAttribute('onclick'));if(m)b.insertAdjacentHTML('beforebegin','<button class="s pbtn" onclick="yProf(\''+m[1]+'\')">Profile</button> ')})};
+  var add=function(){tb.querySelectorAll('tr').forEach(function(tr){if(tr.querySelector('.pbtn'))return;var b=tr.querySelector('button[onclick^="openForm("]');if(!b)return;var m=/openForm\('Learners','([^']+)'\)/.exec(b.getAttribute('onclick'));if(m)b.insertAdjacentHTML('beforebegin','<button class="s pbtn" onclick="yProf(\''+m[1]+'\')">Profile</button> ')})};
   add();new MutationObserver(add).observe(tb,{childList:true})}};
 
 /* =====================================================================

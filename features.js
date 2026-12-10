@@ -251,7 +251,7 @@ var XH={};
 async function xHomework(){
  await xLoadAll(['Classes','Learners','Homework','HomeworkSubmissions','Subjects','Staff']);
  var cl=xSort(scoped('Classes'),'name');
- $('#main').innerHTML='<h2>Homework Tracker</h2><div class="bar"><label>Class<select id="hc">'+opts(cl.map(function(c){return[c.id,c.name]}),cl[0]?cl[0].id:'')+'</select></label><label>Homework or project<select id="hw"></select></label><button class="s" onclick="form(\'Homework\')">Add homework or project</button></div><div id="hi" class="note"></div><div class="bar"><button class="p" onclick="xHwSave()">Save</button><button class="s" onclick="xHwAll(\'Submitted\')">Mark all submitted</button></div><div class="tw"><table><thead><tr><th>#</th><th>Learner</th><th>Status</th><th>Mark</th><th>Comment</th></tr></thead><tbody id="hbd"></tbody></table></div>';
+ $('#main').innerHTML='<h2>Homework Tracker</h2><div class="bar"><label>Class<select id="hc">'+opts(cl.map(function(c){return[c.id,c.name]}),cl[0]?cl[0].id:'')+'</select></label><label>Homework or project<select id="hw"></select></label><button class="s" onclick="openForm(\'Homework\')">Add homework or project</button></div><div id="hi" class="note"></div><div class="bar"><button class="p" onclick="xHwSave()">Save</button><button class="s" onclick="xHwAll(\'Submitted\')">Mark all submitted</button></div><div class="tw"><table><thead><tr><th>#</th><th>Learner</th><th>Status</th><th>Mark</th><th>Comment</th></tr></thead><tbody id="hbd"></tbody></table></div>';
  $('#hc').onchange=xHwList;$('#hw').onchange=xHwDraw;xHwList()}
 function xHwList(){
  var hs=DB.Homework.filter(function(h){return h.classId===$('#hc').value}).sort(function(a,b){return String(b.due)<String(a.due)?-1:1});

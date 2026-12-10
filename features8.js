@@ -46,13 +46,13 @@ var _grid8=grid;
 grid=async function(t){
  await _grid8(t);
  if(t==='Schools'){var tb=document.getElementById('tb');if(!tb)return;
-  var add=function(){[].forEach.call(tb.querySelectorAll('tr'),function(tr){if(tr.querySelector('.sbtn'))return;var b=tr.querySelector('button[onclick^="form("]');if(!b)return;var m=/form\('Schools','([^']+)'\)/.exec(b.getAttribute('onclick'));if(m)b.insertAdjacentHTML('beforebegin','<button class="s sbtn" onclick="schGo(\''+m[1]+'\')">Profile</button> ')})};
+  var add=function(){[].forEach.call(tb.querySelectorAll('tr'),function(tr){if(tr.querySelector('.sbtn'))return;var b=tr.querySelector('button[onclick^="openForm("]');if(!b)return;var m=/openForm\('Schools','([^']+)'\)/.exec(b.getAttribute('onclick'));if(m)b.insertAdjacentHTML('beforebegin','<button class="s sbtn" onclick="schGo(\''+m[1]+'\')">Profile</button> ')})};
   add();new MutationObserver(add).observe(tb,{childList:true})}};
 async function schProfPage(){
  await load('Schools',true);
  var id=SP.sel&&DB.Schools.some(function(s){return s.id===SP.sel})?SP.sel:(SCHOOL||(DB.Schools[0]&&DB.Schools[0].id)||'');
  if(!id){$('#main').innerHTML='<h2>School Profile</h2><div class="card">No schools yet. Use School Directory to activate one.</div>';return}
- $('#main').innerHTML='<h2>School Profile</h2><div class="bar noprint"><label>School<select id="sp1">'+opts(DB.Schools.map(function(s){return[s.id,s.name]}),id)+'</select></label><button class="s" onclick="window.print()">Print</button>'+(xCan('Schools',true)?'<button class="s" onclick="form(\'Schools\',$(\'#sp1\').value)">Edit details</button>':'')+'</div><div id="spx">Loading...</div>';
+ $('#main').innerHTML='<h2>School Profile</h2><div class="bar noprint"><label>School<select id="sp1">'+opts(DB.Schools.map(function(s){return[s.id,s.name]}),id)+'</select></label><button class="s" onclick="window.print()">Print</button>'+(xCan('Schools',true)?'<button class="s" onclick="openForm(\'Schools\',$(\'#sp1\').value)">Edit details</button>':'')+'</div><div id="spx">Loading...</div>';
  $('#sp1').onchange=function(){SP.sel=this.value;schProfDraw()};await schProfDraw()}
 async function schProfDraw(){
  var id=$('#sp1').value,s=DB.Schools.filter(function(x){return x.id===id})[0];if(!s)return;

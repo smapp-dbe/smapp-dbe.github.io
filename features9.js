@@ -100,7 +100,7 @@ var _grid9=grid;
 grid=async function(t){
  await _grid9(t);
  if(XDET[t]){var tb=document.getElementById('tb');if(tb){
-  var add=function(){[].forEach.call(tb.querySelectorAll('tr'),function(tr){if(tr.querySelector('.mbtn'))return;var b=tr.querySelector('button[onclick^="form("]');if(!b)return;var m=/form\('[^']+','([^']+)'\)/.exec(b.getAttribute('onclick'));if(m)b.insertAdjacentHTML('beforebegin','<button class="s mbtn" onclick="xDetail(\''+t+'\',\''+m[1]+'\')">More info</button> ')})};
+  var add=function(){[].forEach.call(tb.querySelectorAll('tr'),function(tr){if(tr.querySelector('.mbtn'))return;var b=tr.querySelector('button[onclick^="openForm("]');if(!b)return;var m=/openForm\('[^']+','([^']+)'\)/.exec(b.getAttribute('onclick'));if(m)b.insertAdjacentHTML('beforebegin','<button class="s mbtn" onclick="xDetail(\''+t+'\',\''+m[1]+'\')">More info</button> ')})};
   add();new MutationObserver(add).observe(tb,{childList:true})}}
  xGraphBtn(t)};
 
