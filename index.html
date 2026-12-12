@@ -182,7 +182,7 @@ var SCHOOL='',CUR='Dashboard';
 function scoped(t){var r=DB[t]||[];if(!SCHOOL)return r;return r.filter(function(x){return x.schoolId===undefined||x.schoolId===''||x.schoolId===SCHOOL})}
 function refOpts(t){return scoped(t).map(function(r){return[r.id,lab(t,r.id)]})}
 function today(){return new Date().toISOString().slice(0,10)}
-var BUILD='Build 10 Dec - v6.3';document.getElementById('ver').textContent=BUILD;document.getElementById('brand').textContent=BRAND_SHORT;document.getElementById('hb').textContent=BRAND_SHORT;document.title=BRAND;
+var BUILD='Build 11 Dec - v6.4';document.getElementById('ver').textContent=BUILD;document.getElementById('brand').textContent=BRAND_SHORT;document.getElementById('hb').textContent=BRAND_SHORT;document.title=BRAND;
 $('#lu').value=st('api')||DEFAULT_API;if(st('api')||DEFAULT_API)$('#lu').style.display='none';
 
 var LG={school:null,res:[],official:false},lgT=null;
@@ -355,7 +355,7 @@ async function skSave(){
 
 /* ---------- library loader ---------- */
 var LIB={jspdf:'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',pdf:'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',worker:'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js',xlsx:'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'};
-var SM_V='6.3'; // change this number each time you upload new files, so phones do not keep old copies
+var SM_V='6.4'; // change this number each time you upload new files, so phones do not keep old copies
 function loadScript(u){var src=/^https?:/.test(u)?u:u+'?v='+SM_V;return new Promise(function(res,rej){if(document.querySelector('script[src="'+src+'"]'))return res();var s=document.createElement('script');s.src=src;s.onload=res;s.onerror=function(){rej(new Error('Could not load a required library. Check your internet connection.'))};document.head.appendChild(s)})}
 
 /* ---------- PDF.js viewer modal ---------- */
@@ -505,6 +505,6 @@ async function mSave(){
   try{await api('save',{table:'Marks',record:rec});n++}catch(e){$('#c'+i).classList.add('bad');$('#e'+i).textContent=e.message;bad++}}
  await load('Marks',true);toast(n+' saved'+(bad?', '+bad+' need fixing':''))}
 </script>
-<script src="features.js?v=6.3"></script>
+<script src="features.js?v=6.4"></script>
 </body>
 </html>
