@@ -27,7 +27,7 @@ function exChainText(c){return c.length?c.map(function(x){return x.charAt(0).toU
 async function exPage(){
  await xLoadAll(['Excursions','Classes']);
  $('#main').innerHTML='<h2>Excursions</h2><div class="note">Write the request following the departmental application form. The principal pre-approves it, then the circuit, district or province approve it, depending on how far the trip goes. Approved excursions appear on the Calendar. Apply at least 3 months before the trip.</div>'+
-  '<div class="bar noprint">'+(exMay()?'<button class="p" onclick="exEdit()">New request</button>':'')+'<label>Show<select id="exf"><option value="">All</option><option>Draft</option><option>Submitted</option><option>Awaiting circuit</option><option>Awaiting district</option><option>Awaiting province</option><option>Approved</option><option>Completed</option><option>Principal declined</option><option>Circuit declined</option><option>District declined</option><option>Province declined</option><option>Cancelled</option></select></label></div><div id="exl"></div>';
+  '<div class="bar noprint">'+(exMay()?'<button class="p" onclick="exEdit()">New request</button>':'')+'<button class="s" onclick="exBlankConsent()">Blank consent form (PDF)</button><label>Show<select id="exf"><option value="">All</option><option>Draft</option><option>Submitted</option><option>Awaiting circuit</option><option>Awaiting district</option><option>Awaiting province</option><option>Approved</option><option>Completed</option><option>Principal declined</option><option>Circuit declined</option><option>District declined</option><option>Province declined</option><option>Cancelled</option></select></label></div><div id="exl"></div>';
  $('#exf').onchange=exDraw;exDraw()}
 function exDraw(){
  var f=$('#exf').value,R=scoped('Excursions').filter(function(r){return!f||r.status===f}).sort(function(a,b){return exDay(b.date).localeCompare(exDay(a.date))});
@@ -84,8 +84,8 @@ async function exOpen(id){
   if(r.status==='Approved'&&(mine||exLead()))b+='<button class="s" onclick="exAct(\''+id+'\',\'complete\')">Mark as done</button>';
   if(['Completed','Cancelled'].indexOf(r.status)<0&&(mine||USER.role==='principal'))b+='<button class="s" onclick="exAct(\''+id+'\',\'cancel\',1)">Cancel request</button>';
   window.EXD={r:r,lr:lr,D:D,d:d,docs:docs};
-  b+='<button class="s" onclick="exAppPdf()">Application form (PDF)</button><button class="s" onclick="exConsentPdf(false)">Consent forms for all learners (PDF)</button><button class="s" onclick="exConsentPdf(true)">Blank consent form (PDF)</button>';
-  $('#main').innerHTML='<h2>Excursion</h2><div class="bar noprint"><button class="s" onclick="go(\'Excursions\')">Back to the list</button></div>'+h+'<div class="bar noprint">'+b+'</div>'
+  
+  $('#main').innerHTML='<h2>Excursion</h2><div class="bar noprint"><button class="s" onclick="go(\'Excursions\')">Back to the list</button></div><div class="sec noprint"><b>Forms to print</b><div class="bar"><button class="s" onclick="exAppPdf()">Application form (PDF)</button><button class="s" onclick="exConsentPdf(false)">Consent forms for all learners (PDF)</button><button class="s" onclick="exConsentPdf(true)">Blank consent form (PDF)</button></div></div>'+h+'<div class="bar noprint">'+b+'</div>'
  }catch(e){toast(e.message)}}
 async function exAct(id,op,ask,extra){
  var note='';
@@ -120,7 +120,7 @@ async function exDrop(rid,id){try{await api('remove',{table:'ExcursionLearners',
 /* ---------- PDFs ---------- */
 function exPdf(){
  var doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),P={doc:doc,y:16};
- P.page=function(){doc.addPage();P.y=16};
+ P.page=function(){doc.addPage();P.y=16;xLogoPdf(doc,184,5,16)};xLogoPdf(doc,184,5,16);
  P.t=function(txt,o){o=o||{};doc.setFont('helvetica',o.b?'bold':'normal');doc.setFontSize(o.s||10);doc.splitTextToSize(String(txt==null?'':txt),o.w||186).forEach(function(l){if(P.y>284)P.page();doc.text(l,o.x||12,P.y);P.y+=(o.s||10)*0.42+1.2})};
  P.row=function(label,val,w){if(P.y>280)P.page();doc.setFont('helvetica','bold');doc.setFontSize(9);doc.text(label,12,P.y);doc.setFont('helvetica','normal');var ls=doc.splitTextToSize(String(val==null||val===''?'-':val),w||120);ls.forEach(function(l,i){doc.text(l,70,P.y+i*4.2)});P.y+=Math.max(5.2,ls.length*4.2+1)};
  P.h=function(txt){P.y+=3;if(P.y>270)P.page();doc.setFillColor(231,237,247);doc.rect(10,P.y-4.5,190,6.5,'F');doc.setFont('helvetica','bold');doc.setFontSize(10);doc.text(txt,12,P.y);P.y+=6};
@@ -166,6 +166,7 @@ async function exConsentPdf(blank){
    ['Medical conditions (asthma, diabetes, epilepsy, other):','Medication taken and when (attach a note for the tour manager):','Allergies (food, insect stings, medicines):','Special dietary needs:','Medical aid name and number:','Family doctor name and phone:','Is your child up to date with tetanus? Yes / No','Is your child prone to travel sickness? Yes / No','Anything else the tour manager should know:'].forEach(function(q){P.t(q,{s:9.5});P.y+=7});
    P.y+=3;P.t('In an emergency I authorise the tour manager to obtain medical treatment for my child.',{s:9});P.y+=3;P.line('Parent signature: ______________________________   Date: ________________')});
   doc.save(xFile((blank?'blank_consent_':'consent_forms_')+r.title)+'.pdf')}catch(e){toast(e.message)}}
+function exBlankConsent(){window.EXD={r:{title:'Excursion',destination:'',purpose:'',date:'',endDate:'',cost:0},lr:[],D:[],d:{perLearner:0,chain:[]},docs:{}};return exConsentPdf(true)}
 xReg('Excursions',exPage,function(){return xCan('Excursions',false)});
 
 /* ---------- circuit, district, province and national: requests waiting for them ---------- */

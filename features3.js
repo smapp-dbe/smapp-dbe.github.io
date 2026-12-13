@@ -45,7 +45,7 @@ var ZMON=['January','February','March','April','May','June','July','August','Sep
 function zCSVOut(id,name){
  var out=[];document.querySelectorAll('#'+id+' table').forEach(function(t){t.querySelectorAll('tr:not(.pad)').forEach(function(tr){out.push([].map.call(tr.children,function(c){var v=c.textContent.replace(/\s+/g,' ').trim();return/[",]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(','))});out.push('')});
  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([out.join('\n')],{type:'text/csv'}));a.download=name+'.csv';a.click()}
-function zHead(title,sub){var s=DB.Schools.filter(function(x){return x.id===xSch()})[0]||{};return'<div class="card"><b>'+esc(s.district?'DEPARTMENT OF EDUCATION':'REPORT')+'</b><br>'+esc(s.name||'')+'<br>EMIS no: '+esc(s.emisNo||'-')+'<br><b>'+esc(title)+'</b><br>'+esc(sub||'')+' | '+today()+'</div>'}
+function zHead(title,sub){var s=DB.Schools.filter(function(x){return x.id===xSch()})[0]||{};return'<div class="card">'+xLogoImg(56)+'<b>'+esc(s.district?'DEPARTMENT OF EDUCATION':'REPORT')+'</b><br>'+esc(s.name||'')+'<br>EMIS no: '+esc(s.emisNo||'-')+'<br><b>'+esc(title)+'</b><br>'+esc(sub||'')+' | '+today()+'</div>'}
 
 /* =====================================================================
    RESULTS REPORTS (SA-SAMS 12.9.16)
@@ -194,7 +194,7 @@ async function zStmtPDF(ids){
  await loadScript(LIB.jspdf);var doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'});
  ids.forEach(function(id,k){if(k)doc.addPage();
   var l=DB.Learners.filter(function(x){return x.id===id})[0],s=DB.Schools.filter(function(x){return x.id===l.schoolId})[0]||{name:'School'},p=zPayer(id),L=zLedger(id),y=0;
-  doc.setFillColor(22,35,59);doc.rect(0,0,210,24,'F');doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(15);doc.text(String(s.name),14,11);doc.setFontSize(10);doc.setFont('helvetica','normal');doc.text('Statement of account - '+today(),14,18);
+  doc.setFillColor(22,35,59);doc.rect(0,0,210,24,'F');xLogoPdf(doc,186,2,20);doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(15);doc.text(String(s.name),14,11);doc.setFontSize(10);doc.setFont('helvetica','normal');doc.text('Statement of account - '+today(),14,18);
   doc.setTextColor(30,30,30);doc.setFontSize(11);doc.setFont('helvetica','bold');doc.text(xName(l),14,34);doc.setFont('helvetica','normal');doc.setFontSize(9);
   doc.text('Account no: '+l.learnerNo+'   Grade '+l.grade+'   Class '+lab('Classes',l.classId),14,40);doc.text('Account payer: '+(p?p.name+' ('+p.phone+')':'Not set'),14,46);
   y=58;doc.setFillColor(31,95,191);doc.rect(14,y-6,182,8,'F');doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.text('Date',16,y);doc.text('Description',40,y);doc.text('Debit',130,y);doc.text('Credit',150,y);doc.text('Balance',174,y);

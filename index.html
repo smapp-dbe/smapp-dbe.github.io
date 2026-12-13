@@ -101,7 +101,7 @@ header select option{color:#000}
  <p class="note" id="ver"></p>
 </div>
 <div id="app" style="display:none">
- <header><button id="mb" onclick="document.querySelector('nav').classList.toggle('open')">Menu</button><b class="hlogo"><img src="favicon-32.png" alt="" width="26" height="26"><span id="hb"></span></b><select id="sch" style="display:none"></select><button id="opn" style="display:none" onclick="openSchoolDlg()">Open school</button><span id="who"></span><button onclick="location.reload()">Log out</button></header>
+ <header><button id="mb" onclick="document.querySelector('nav').classList.toggle('open')">Menu</button><b class="hlogo"><img src="favicon-32.png" alt="" width="26" height="26"><span id="hb"></span></b><img id="slogo" alt="" width="30" height="30" style="display:none;border-radius:6px;background:#fff;object-fit:contain"><select id="sch" style="display:none"></select><button id="opn" style="display:none" onclick="openSchoolDlg()">Open school</button><span id="who"></span><button onclick="location.reload()">Log out</button></header>
  <div id="wrap"><nav id="nav"></nav><main id="main"></main></div>
 </div>
 <div id="pv"><div class="pvh"><b id="pvt"></b><span id="pvn"></span><button onclick="pvZoom(.8)">-</button><button onclick="pvZoom(1.25)">+</button><button onclick="pvDown()">Download</button><button onclick="pvPrint()">Print</button><button onclick="pvClose()">Close</button></div><div id="pvb"></div></div>
@@ -179,10 +179,27 @@ function lab(t,id){var r=(DB[t]||[]).find(function(x){return x.id===id});if(!r)r
 function F(t){return T[t].split(',').map(function(s){var m=s.match(/^(\w+)(?::(\w+)(?:\((.*)\))?)?$/);return{k:m[1],ty:m[2]||'text',a:m[3]}})}
 function opts(list,sel,blank){return(blank?'<option value=""></option>':'')+list.map(function(o){return'<option value="'+esc(o[0])+'"'+(o[0]===sel?' selected':'')+'>'+esc(o[1])+'</option>'}).join('')}
 var SCHOOL='',CUR='Dashboard';
+/* ---- school emblem: the uploaded picture, or a placeholder with the school's initials ---- */
+var LOGO={url:'',fmt:'PNG',real:false};
+function xLogoPlaceholder(name){
+ try{var c=document.createElement('canvas');c.width=c.height=256;var g=c.getContext('2d');
+  var ini=String(name||'School').replace(/[^A-Za-z ]/g,'').split(/\s+/).filter(function(w){return w&&!/^(the|of|and|school|primary|secondary|high|combined|junior|senior)$/i.test(w)}).slice(0,3).map(function(w){return w.charAt(0).toUpperCase()}).join('')||'S';
+  g.fillStyle='#ffffff';g.fillRect(0,0,256,256);g.fillStyle='#1e5bbf';g.beginPath();g.moveTo(128,18);g.lineTo(226,52);g.lineTo(226,128);g.quadraticCurveTo(226,200,128,240);g.quadraticCurveTo(30,200,30,128);g.lineTo(30,52);g.closePath();g.fill();
+  g.strokeStyle='#c8d7f2';g.lineWidth=6;g.stroke();g.fillStyle='#ffffff';g.font='bold '+(ini.length>2?70:88)+'px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(ini,128,122);
+  g.font='16px sans-serif';g.fillText('YOUR EMBLEM',128,190);return c.toDataURL('image/png')}catch(e){return''}}
+function xSchoolName(){var s=(DB.Schools||[]).filter(function(x){return x.id===SCHOOL})[0]||(DB.Schools||[])[0]||{};return s.name||''}
+async function xLogoLoad(){
+ var url='',fmt='PNG',real=false;
+ try{var r=SCHOOL?await api('list',{table:'SchoolLogo'}):[];r=(r||[]).filter(function(x){return x.id===SCHOOL||!SCHOOL});if(r[0]&&r[0].data){url=r[0].data;fmt=/jpeg/.test(r[0].mime||url)?'JPEG':'PNG';real=true}}catch(e){}
+ if(!url){url=xLogoPlaceholder(xSchoolName())}
+ LOGO={url:url,fmt:fmt,real:real};
+ var im=document.getElementById('slogo');if(im){if(SCHOOL&&url){im.src=url;im.style.display=''}else im.style.display='none'}}
+function xLogoPdf(doc,x,y,s){if(!LOGO.url)return;try{doc.addImage(LOGO.url,LOGO.fmt,x,y,s,s,undefined,'FAST')}catch(e){}}
+function xLogoImg(px){return LOGO.url?'<img src="'+LOGO.url+'" alt="" width="'+px+'" height="'+px+'" style="float:right;margin:0 0 6px 10px;object-fit:contain">':''}
 function scoped(t){var r=DB[t]||[];if(!SCHOOL)return r;return r.filter(function(x){return x.schoolId===undefined||x.schoolId===''||x.schoolId===SCHOOL})}
 function refOpts(t){return scoped(t).map(function(r){return[r.id,lab(t,r.id)]})}
 function today(){return new Date().toISOString().slice(0,10)}
-var BUILD='Build 11 Dec - v6.4';document.getElementById('ver').textContent=BUILD;document.getElementById('brand').textContent=BRAND_SHORT;document.getElementById('hb').textContent=BRAND_SHORT;document.title=BRAND;
+var BUILD='Build 12 Dec - v6.5';document.getElementById('ver').textContent=BUILD;document.getElementById('brand').textContent=BRAND_SHORT;document.getElementById('hb').textContent=BRAND_SHORT;document.title=BRAND;
 $('#lu').value=st('api')||DEFAULT_API;if(st('api')||DEFAULT_API)$('#lu').style.display='none';
 
 var LG={school:null,res:[],official:false},lgT=null;
@@ -230,6 +247,7 @@ async function enterApp(){
   else if(USER.level==='national'){
    try{await load('Schools');var SS=DB.Schools;if(SS.length>1){SCHOOL=SS[0].id;$('#sch').innerHTML=opts(SS.map(function(s){return[s.id,s.name]}),SCHOOL);$('#sch').style.display='';$('#sch').onchange=function(){SCHOOL=this.value;go(CUR)}}else if(SS.length===1)SCHOOL=SS[0].id}catch(e){}}
   else{SCHOOL=''}
+  await xLogoLoad();
   buildNav();
   if(USER.level!=='school'&&USER.level!=='national'){go('Dashboard');openSchoolDlg()}else go('Dashboard')
  }catch(e){toast(e.message)}}
@@ -242,7 +260,7 @@ function openSchoolDlg(){
   try{OPENR=await api('schoolSearch',{text:q,schoolId:''});$('#osr').innerHTML=OPENR.length?OPENR.map(function(r,i){return'<div class="sr" style="padding:9px;border:1px solid var(--bd);border-radius:8px;margin:6px 0;cursor:pointer" onclick="openSchool(OPENR['+i+'].id,OPENR['+i+'].name)">'+esc(r.name)+'<br><span class="note">'+esc(r.district)+', '+esc(r.province)+'</span></div>'}).join(''):'<p class="note">No school found.</p>'}catch(e){$('#osr').innerHTML='<p class="note">'+esc(e.message)+'</p>'}},350)}}
 async function openSchool(id,name){
  closeM();SCHOOL=id;DB={};$('#sch').style.display='none';$('#who').textContent=USER.name+' ('+USER.role+') viewing '+name;
- try{await load('Schools');go('Dashboard')}catch(e){toast(e.message);SCHOOL='';$('#who').textContent=USER.name+' ('+USER.role+')'}}
+ try{await load('Schools');await xLogoLoad();go('Dashboard')}catch(e){toast(e.message);SCHOOL='';$('#who').textContent=USER.name+' ('+USER.role+')'}}
 (function(){var sv=st('lgs');if(sv){try{LG.school=JSON.parse(sv);if(LG.school&&LG.school.id)lgStep2()}catch(e){}}})();
 var PERM=null;
 function okMenu(n){if(!PERM||n==='Dashboard')return true;if(n==='Import Data')return PERM.write.indexOf('Learners')>-1;var t=(n==='Capture Marks'||n==='Mark Sheet'||n==='Report Cards')?'Marks':n;return PERM.read.indexOf(t)>-1}
@@ -355,7 +373,7 @@ async function skSave(){
 
 /* ---------- library loader ---------- */
 var LIB={jspdf:'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',pdf:'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',worker:'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js',xlsx:'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'};
-var SM_V='6.4'; // change this number each time you upload new files, so phones do not keep old copies
+var SM_V='6.5'; // change this number each time you upload new files, so phones do not keep old copies
 function loadScript(u){var src=/^https?:/.test(u)?u:u+'?v='+SM_V;return new Promise(function(res,rej){if(document.querySelector('script[src="'+src+'"]'))return res();var s=document.createElement('script');s.src=src;s.onload=res;s.onerror=function(){rej(new Error('Could not load a required library. Check your internet connection.'))};document.head.appendChild(s)})}
 
 /* ---------- PDF.js viewer modal ---------- */
@@ -417,7 +435,7 @@ function drawCard(doc,l,term,first){
  var sc=DB.Schools.find(function(s){return s.id===l.schoolId})||DB.Schools[0]||{name:'School'};
  var teacher=d.cls?lab('Staff',d.cls.teacherId):'';
  var r0=function(v){return v===null||v===undefined?'-':String(Math.round(v))},rl=function(v){return v===null||v===undefined?'-':Math.round(v)+' ('+lvl(Math.round(v))+')'};
- doc.setFillColor(22,35,59);doc.rect(0,0,210,28,'F');doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(16);doc.text(String(sc.name||'School'),14,13);
+ doc.setFillColor(22,35,59);doc.rect(0,0,210,28,'F');xLogoPdf(doc,184,3,22);doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(16);doc.text(String(sc.name||'School'),14,13);
  doc.setFont('helvetica','normal');doc.setFontSize(10);doc.text(['Term 1 Report','Mid-Year Report (Term 2)','Term 3 Report','Year-End Report (Term 4)'][n-1]+' - '+yr,14,21);
  doc.setTextColor(30,30,30);doc.setDrawColor(190,198,212);doc.rect(14,33,182,29);
  doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text(l.surname+', '+l.firstName,18,41);
@@ -505,6 +523,6 @@ async function mSave(){
   try{await api('save',{table:'Marks',record:rec});n++}catch(e){$('#c'+i).classList.add('bad');$('#e'+i).textContent=e.message;bad++}}
  await load('Marks',true);toast(n+' saved'+(bad?', '+bad+' need fixing':''))}
 </script>
-<script src="features.js?v=6.4"></script>
+<script src="features.js?v=6.5"></script>
 </body>
 </html>

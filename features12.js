@@ -46,7 +46,7 @@ async function xGraphPdf(){
   for(var i=0;i<XCM.charts.length;i++){
    var c=XCM.charts[i];if(!c.spec.labels.length)continue;
    if(!first)doc.addPage();first=false;var y=16;
-   doc.setFont('helvetica','bold');doc.setFontSize(15);doc.text(String(title),10,y);y+=7;
+   xLogoPdf(doc,184,8,16);doc.setFont('helvetica','bold');doc.setFontSize(15);doc.text(String(title),10,y);y+=7;
    doc.setFont('helvetica','normal');doc.setFontSize(9);doc.text(xSchoolLabel()+'   '+new Date().toISOString().slice(0,10),10,y);y+=6;
    var p=await xChartPng(c.spec,c.name),ih=W*p.h/p.w;if(ih>150)ih=150;
    doc.addImage(p.url,'PNG',10,y,ih*p.w/p.h>W?W:ih*p.w/p.h,ih);y+=ih+6;
@@ -81,7 +81,7 @@ async function xPdfDownload(title,sections){
  await loadScript(LIB.jspdf);
  var wide=sections.some(function(s){return s.head.length>6}),doc=new window.jspdf.jsPDF({unit:'mm',format:'a4',orientation:wide?'l':'p'});
  var pw=doc.internal.pageSize.getWidth(),ph=doc.internal.pageSize.getHeight(),m=10,y=m+4;
- doc.setFont('helvetica','bold');doc.setFontSize(14);doc.text(String(title),m,y);y+=6;
+ xLogoPdf(doc,pw-m-16,6,16);doc.setFont('helvetica','bold');doc.setFontSize(14);doc.text(String(title),m,y);y+=6;
  doc.setFont('helvetica','normal');doc.setFontSize(9);doc.text(xSchoolLabel()+'   Printed '+new Date().toISOString().slice(0,10),m,y);y+=7;
  sections.forEach(function(s,si){
   if(s.heading&&s.heading!==title){if(y>ph-30){doc.addPage();y=m+4}doc.setFont('helvetica','bold');doc.setFontSize(11);doc.text(s.heading,m,y);y+=6}

@@ -126,7 +126,7 @@ async function yEditSave(){
   await load('LearnerInfo',true);if(xCan('LearnerSensitive',false))await load('LearnerSensitive',true);YP.P=yBuild(P.l.id);toast('Saved');yProfDraw()}catch(e){toast(e.message)}}
 async function yProfPDF(){
  var P=YP.P;if(!P)return;
- try{await loadScript(LIB.jspdf);var doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),y=20,I=P.info||{},S=P.sens;
+ try{await loadScript(LIB.jspdf);var doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),y=32,I=P.info||{},S=P.sens;xLogoPdf(doc,176,6,22);
   var nl=function(t,b,sz){doc.setFont('helvetica',b?'bold':'normal');doc.setFontSize(sz||9);doc.splitTextToSize(String(t),182).forEach(function(s){if(y>282){doc.addPage();y=20}doc.text(s,14,y);y+=(sz||9)*0.5+1.2})};
   var hd=function(t){y+=3;nl(t,true,11)};
   doc.setFillColor(22,35,59);doc.rect(0,0,210,24,'F');doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(15);doc.text(String(P.school?P.school.name:'School'),14,11);doc.setFontSize(10);doc.setFont('helvetica','normal');doc.text('Learner Profile - '+xYear(),14,18);doc.setTextColor(30,30,30);

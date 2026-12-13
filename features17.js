@@ -71,3 +71,4 @@ XGRAPH['Workshops']=async function(){
  if(done.length)ch.push({name:'Attendance at completed events',spec:{type:'bar',cat:'Event',unit:'%',max:100,labels:done.map(function(w){return w.title}),series:[{name:'Attended',values:done.map(function(w){var a=A.filter(function(x){return x.workshopId===w.id});return a.length?Math.round(100*a.filter(function(x){return x.attended!=='No'}).length/a.length):0})}]}});
  return{title:'Workshops and team building',charts:ch}};
 if(typeof buildNav==='function'&&document.getElementById('app')&&document.getElementById('app').style.display==='block')buildNav();
+loadScript('features18.js').catch(function(){toast('Could not load features18.js')});
